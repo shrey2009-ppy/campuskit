@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Calm, simple student planner: assignments, timetable, syllabus, exams, hackathons, attendance and chat.">
+    <meta name="theme-color" content="#0d1511">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="CampusKit">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap">
+    <title>CampusKit | Student Workspace</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-container">
+
+    <!-- MOBILE TOP BAR -->
+    <header class="mobile-bar">
+        <button type="button" id="menuBtn" class="icon-btn" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <span class="mobile-logo">CampusKit<span class="brand-dot">.</span></span>
+        <div class="more-wrap">
+            <button type="button" id="moreBtn" class="icon-btn" aria-label="More options">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="18.5" r="1.4" fill="currentColor" stroke="none"/></svg>
+            </button>
+            <div id="moreMenu" class="more-menu" hidden>
+                <button type="button" data-sign>Sign in with Google</button>
+                <button type="button" data-go="chat">Chat Room</button>
+                <button type="button" data-go="exams">Exams &amp; Orals</button>
+                <button type="button" data-go="focus">Focus Timer</button>
+            </div>
+        </div>
+    </header>
+
+    <div id="overlay" class="overlay" hidden></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" aria-label="Workspace navigation">
+        <div class="sidebar-brand">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <h2 class="logo">CampusKit<span class="brand-dot">.</span></h2>
+        </div>
+
+        <button type="button" class="drawer-sign" data-sign>Sign in with Google</button>
+
+        <nav>
+            <div class="nav-group-label">Daily</div>
+            <button class="nav-link active" data-page="dashboard" data-title="Today">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/></svg>
+                <span>Today</span>
+            </button>
+            <button class="nav-link" data-page="tasks" data-title="Assignments">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.3 2.3 4.7-4.7"/></svg>
+                <span>Assignments</span>
+            </button>
+            <button class="nav-link" data-page="timetable" data-title="Timetable">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+                <span>Timetable</span>
+            </button>
+            <button class="nav-link" data-page="attendance" data-title="Attendance">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0-9-9 9 9 0 0 0 9 9z"/><path d="m8.5 12.2 2.3 2.3 4.7-4.9"/></svg>
+                <span>Attendance</span>
+            </button>
+
+            <div class="nav-group-label">Study</div>
+            <button class="nav-link" data-page="studies" data-title="Current Studies">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5z"/><path d="M6 10.5V16c0 1.8 2.7 3.5 6 3.5s6-1.7 6-3.5v-5.5"/></svg>
+                <span>Current Studies</span>
+            </button>
+            <button class="nav-link" data-page="syllabus" data-title="Syllabus">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M8 7h8M8 11h6"/></svg>
+                <span>Syllabus</span>
+            </button>
+            <button class="nav-link" data-page="exams" data-title="Exams &amp; Orals">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+                <span>Exams &amp; Orals</span>
+            </button>
+            <button class="nav-link" data-page="notes" data-title="Notes">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
+                <span>Notes</span>
+            </button>
+
+            <div class="nav-group-label">Campus</div>
+            <button class="nav-link" data-page="hackathons" data-title="Hackathons">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13.5 5l-3 14"/></svg>
+                <span>Hackathons</span>
+            </button>
+            <button class="nav-link" data-page="focus" data-title="Focus Timer">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>
+                <span>Focus Timer</span>
+            </button>
+            <button class="nav-link" data-page="chat" data-title="Chat Room">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9l-5 4z"/></svg>
+                <span>Chat Room</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">Simple student planner</div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-content">
+
+        <div id="noticeBar" class="notice-bar" role="status" hidden>
+            <span id="noticeText"></span>
+            <button type="button" id="noticeClose" aria-label="Close notification">✕</button>
+        </div>
+
+        <header class="topbar">
+            <div>
+                <h1 id="pageTitle">Today</h1>
+                <p id="pageSubtitle">Everything important for your day in one place.</p>
+            </div>
+            <button type="button" class="profile" id="signButton" data-sign>Sign in with Google</button>
+        </header>
+
+        <!-- DASHBOARD -->
+        <section class="page active" id="dashboard">
+
+            <div class="welcome hero">
+                <div class="hero-main">
+                    <p class="hero-day" id="heroDay"></p>
+                    <div class="hero-date" id="heroDate"></div>
+                    <h2>Good morning</h2>
+                    <p class="hero-summary" id="heroSummary"></p>
+                    <div class="pills">
+                        <span>Total <b id="totalTasks">0</b></span>
+                        <span>Done <b id="completedTasks">0</b></span>
+                        <span>Pending <b id="pendingTasks">0</b></span>
+                    </div>
+                    <button type="button" class="install-chip" data-install hidden>Install app</button>
+                </div>
+
+                <div class="progress-ring" id="dashboardRing" style="--progress: 0%">
+                    <div class="ring-inner">
+                        <strong id="dashboardPercent">0%</strong>
+                        <small>Completed</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Add Assignment -->
+            <div class="panel quick-add-panel">
+                <form id="taskForm" class="task-form">
+                    <input id="taskInput" type="text" placeholder="Add a quick assignment..." aria-label="Assignment title" required>
+                    <input id="taskDate" type="date" aria-label="Due date" required>
+                    <button type="submit" class="primary-btn">Add task</button>
+                </form>
+            </div>
+
+            <!-- Core 2-Column Focus -->
+            <div class="dash-grid">
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2>Next up</h2>
+                        <button type="button" class="text-link" data-go="tasks">View all</button>
+                    </div>
+                    <div id="nextUp"></div>
+                    <div id="upcomingList"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2>Today's classes</h2>
+                        <button type="button" class="text-link" data-go="timetable">Timetable</button>
+                    </div>
+                    <div id="todayClasses"></div>
+                </div>
+            </div>
+
+            <!-- Pending Tasks + This Week -->
+            <div class="dash-grid">
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2>Pending assignments</h2>
+                        <button type="button" class="text-link" data-go="tasks">Manage</button>
+                    </div>
+                    <div id="taskList"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2>This week</h2>
+                    </div>
+                    <div id="weekStrip" class="week-strip"></div>
+                    <div class="legend">
+                        <span><i style="background:#88bf9b"></i>Class</span>
+                        <span><i style="background:#e0b87f"></i>Task</span>
+                        <span><i style="background:#e88e7f"></i>Exam</span>
+                        <span><i style="background:#98c4d1"></i>Event</span>
+                    </div>
+                    <div id="dayDetail" class="day-detail"></div>
+                </div>
+            </div>
+
+            <!-- Pulse Row -->
+            <div class="dash-grid">
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2>Attendance watch</h2>
+                        <button type="button" class="text-link" data-go="attendance">Track</button>
+                    </div>
+                    <div id="attendanceWatch"></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2>Syllabus progress</h2>
+                        <button type="button" class="text-link" data-go="syllabus">Open</button>
+                    </div>
+                    <div id="syllabusSummary"></div>
+                </div>
+            </div>
+
+            <!-- Countdowns -->
+            <div class="panel" id="countdownPanel">
+                <div class="panel-head">
+                    <h2>Countdowns</h2>
+                    <button type="button" class="text-link" data-go="exams">Exams</button>
+                </div>
+                <div id="countdowns" class="countdowns"></div>
+            </div>
+
+        </section>
+
+        <!-- TASKS -->
+        <section class="page" id="tasks">
+            <div class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>All assignments</h2>
+                        <p class="muted">Keep deadlines clear and effortless.</p>
+                    </div>
+                    <div class="filter-tabs" role="tablist" aria-label="Filter assignments">
+                        <button type="button" class="filter-btn active" data-filter="all">All</button>
+                        <button type="button" class="filter-btn" data-filter="pending">Pending</button>
+                        <button type="button" class="filter-btn" data-filter="done">Done</button>
+                    </div>
+                </div>
+
+                <form id="tasksPageForm" class="task-form">
+                    <input id="tasksPageInput" type="text" placeholder="Add an assignment..." aria-label="Assignment title" required>
+                    <input id="tasksPageDate" type="date" aria-label="Due date" required>
+                    <button type="submit" class="primary-btn">Add task</button>
+                </form>
+
+                <div id="allTaskList"></div>
+            </div>
+        </section>
+
+        <!-- TIMETABLE -->
+        <section class="page" id="timetable">
+            <div class="panel">
+                <h2>Weekly timetable</h2>
+                <p class="muted">Add your classes once — today's schedule updates automatically.</p>
+
+                <form id="scheduleForm" class="form-grid auto">
+                    <label>Subject<input id="className" placeholder="e.g. Data Structures" required></label>
+                    <label>Day
+                        <select id="classDay" required>
+                            <option value="">Select day</option>
+                            <option>Monday</option>
+                            <option>Tuesday</option>
+                            <option>Wednesday</option>
+                            <option>Thursday</option>
+                            <option>Friday</option>
+                            <option>Saturday</option>
+                        </select>
+                    </label>
+                    <label>Time<input id="classTime" type="time" required></label>
+                    <label>Room / Lab<input id="classRoom" placeholder="Optional"></label>
+                    <button class="primary-btn">Add class</button>
+                </form>
+
+                <div id="scheduleList"></div>
+            </div>
+        </section>
+
+        <!-- NOTES -->
+        <section class="page" id="notes">
+            <div class="panel">
+                <h2>Quick notes</h2>
+                <p class="muted">Capture lecture takeaways, links, or reminders.</p>
+
+                <form id="noteForm" class="note-form">
+                    <input id="noteTitle" placeholder="Note title" required>
+                    <textarea id="noteContent" placeholder="Write your note here..." required></textarea>
+                    <div><button class="primary-btn">Save note</button></div>
+                </form>
+
+                <div id="notesList" class="notes-grid"></div>
+            </div>
+        </section>
+
+        <!-- SYLLABUS -->
+        <section class="page" id="syllabus">
+            <div class="panel">
+                <h2>Academic syllabus</h2>
+                <p class="muted">Track every topic across all four years.</p>
+
+                <div class="segmented-row">
+                    <div class="syllabus-years">
+                        <button class="year-btn active" data-year="1">Year 1</button>
+                        <button class="year-btn" data-year="2">Year 2</button>
+                        <button class="year-btn" data-year="3">Year 3</button>
+                        <button class="year-btn" data-year="4">Year 4</button>
+                    </div>
+                    <div class="semester-tabs">
+                        <button class="semester-btn active" data-sem="1">Sem 1</button>
+                        <button class="semester-btn" data-sem="2">Sem 2</button>
+                    </div>
+                </div>
+
+                <div class="syllabus-progress">
+                    <div class="progress-heading">
+                        <span>Semester progress</span>
+                        <strong id="syllabusPercent">0%</strong>
+                    </div>
+                    <div class="progress-track">
+                        <div id="syllabusBar"></div>
+                    </div>
+                </div>
+
+                <form id="syllabusForm" class="form-grid auto">
+                    <label>Subject<input id="subjectName" placeholder="e.g. Physics" required></label>
+                    <label>Unit<input id="unitName" placeholder="e.g. Unit 1" required></label>
+                    <label>Topic<input id="topicName" placeholder="Topic name" required></label>
+                    <button class="primary-btn">Add topic</button>
+                </form>
+
+                <div id="syllabusList"></div>
+            </div>
+        </section>
+
+        <!-- CURRENT STUDIES -->
+        <section class="page" id="studies">
+            <div class="panel">
+                <h2>Current studies</h2>
+                <p class="muted">Tap the stage button to move topics from Not started to Done.</p>
+                <form id="studyForm" class="form-grid auto">
+                    <label>Subject<input id="studySubject" type="text" placeholder="Subject" required></label>
+                    <label>Topic<input id="studyTopic" type="text" placeholder="Topic" required></label>
+                    <label>Status
+                        <select id="studyStatus">
+                            <option>Not started</option>
+                            <option>Studying</option>
+                            <option>Revising</option>
+                            <option>Done</option>
+                        </select>
+                    </label>
+                    <button class="primary-btn">Add</button>
+                </form>
+                <div id="studyList"></div>
+            </div>
+        </section>
+
+        <!-- EXAMS -->
+        <section class="page" id="exams">
+            <div class="panel">
+                <h2>Exams &amp; orals</h2>
+                <p class="muted">Orals, practicals, internals, and semester exams.</p>
+                <form id="examForm" class="form-grid auto">
+                    <label>Subject<input id="examSubject" type="text" placeholder="Subject" required></label>
+                    <label>Type
+                        <select id="examType">
+                            <option>Oral</option>
+                            <option>Practical</option>
+                            <option>Internal Assessment</option>
+                            <option>End Sem</option>
+                            <option>Viva</option>
+                        </select>
+                    </label>
+                    <label>Date<input id="examDate" type="date" required></label>
+                    <label>Time<input id="examTime" type="time" required></label>
+                    <label>Room / Lab<input id="examRoom" type="text" placeholder="Optional"></label>
+                    <button class="primary-btn">Add exam</button>
+                </form>
+                <div id="examList"></div>
+            </div>
+        </section>
+
+        <!-- HACKATHONS -->
+        <section class="page" id="hackathons">
+            <div class="panel">
+                <h2>Hackathons</h2>
+                <p class="muted">Track events, teams, and registration deadlines.</p>
+                <form id="hackForm" class="form-grid auto">
+                    <label>Event name<input id="hackName" type="text" placeholder="Hackathon name" required></label>
+                    <label>Event date<input id="hackDate" type="date" required></label>
+                    <label>Register by<input id="hackDeadline" type="date"></label>
+                    <label>Team<input id="hackTeam" type="text" placeholder="Team / members"></label>
+                    <label>Link<input id="hackLink" type="url" placeholder="https://..."></label>
+                    <button class="primary-btn">Add event</button>
+                </form>
+                <div id="hackList"></div>
+            </div>
+        </section>
+
+        <!-- ATTENDANCE -->
+        <section class="page" id="attendance">
+            <div class="panel">
+                <h2>Attendance</h2>
+                <p class="muted">One tap after each lecture to stay safely above 75%.</p>
+                <form id="attendanceForm" class="form-grid attendance-form">
+                    <input id="attendanceSubject" type="text" placeholder="Subject name" aria-label="Subject name" required>
+                    <button class="primary-btn">Add subject</button>
+                </form>
+                <div id="attendanceList"></div>
+            </div>
+        </section>
+
+        <!-- CHAT -->
+        <section class="page" id="chat">
+            <div class="panel chat-panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>Common chat room</h2>
+                        <p class="muted">Real-time messages powered by Firebase Firestore.</p>
+                    </div>
+                </div>
+                <p class="chat-status" id="chatStatus">Loading...</p>
+                <div id="chatMessages" class="chat-messages"></div>
+                <form id="chatForm" class="chat-form">
+                    <input id="chatInput" placeholder="Write a message..." maxlength="500" disabled autocomplete="off">
+                    <button class="primary-btn" id="chatSend" disabled>Send</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- FOCUS TIMER -->
+        <section class="page" id="focus">
+            <div class="panel focus-panel">
+                <h2>Focus timer</h2>
+                <p class="muted">Single-task with calm intervals.</p>
+
+                <div class="filter-tabs focus-presets" role="tablist" aria-label="Timer length">
+                    <button type="button" class="preset-btn active" data-mins="25">25m Focus</button>
+                    <button type="button" class="preset-btn" data-mins="5">5m Break</button>
+                    <button type="button" class="preset-btn" data-mins="15">15m Rest</button>
+                </div>
+
+                <div class="focus-ring" id="focusRing" style="--timer-progress: 100%">
+                    <div class="focus-ring-inner">
+                        <div id="timerDisplay" class="timer-display">25:00</div>
+                        <small id="timerLabel">Ready</small>
+                    </div>
+                </div>
+
+                <div class="timer-controls">
+                    <button id="startTimer" class="primary-btn">Start</button>
+                    <button id="pauseTimer" class="secondary-btn">Pause</button>
+                    <button id="resetTimer" class="secondary-btn">Reset</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MOBILE BOTTOM QUICK NAV -->
+    <nav class="bottom-nav" aria-label="Quick navigation">
+        <button type="button" class="bottom-tab active" data-go="dashboard">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/></svg>
+            <span>Today</span>
+        </button>
+        <button type="button" class="bottom-tab" data-go="tasks">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.3 2.3 4.7-4.7"/></svg>
+            <span>Tasks</span>
+        </button>
+        <button type="button" class="bottom-tab" data-go="attendance">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0-9-9 9 9 0 0 0 9 9z"/><path d="m8.5 12.2 2.3 2.3 4.7-4.9"/></svg>
+            <span>Attend</span>
+        </button>
+        <button type="button" class="bottom-tab" data-go="chat">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9l-5 4z"/></svg>
+            <span>Chat</span>
+        </button>
+    </nav>
+
+</div>
+
+<script src="script.js"></script>
+<script type="module" src="chat.js"></script>
+</body>
+</html>
