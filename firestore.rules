@@ -1,0 +1,112 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // This security rules file assumes the following data structures:
+    //
+    // Collection: admins
+    // Document ID: {uid} (Firebase Auth UID of the administrator)
+    // Management: Created, updated, and deleted strictly via Firebase
+    //   Console or Admin SDK. No client writes or listing permitted.
+    //
+    // Collection: messages
+    // Document ID: {messageId} (auto-generated ID)
+    // Fields:
+    //   - uid: string (required, immutable, must equal request.auth.uid) - author UID
+    //   - name: string (required, 1..80 chars, non-empty after trim) - author display name
+    //   - text: string (required, 1..500 chars, non-empty after trim) - message body
+    //   - createdAt: timestamp (required, immutable, must equal request.time) - server timestamp
+    //   - channel: string (optional, one of ['general', 'doubts', 'hackathons', 'announcements']) - room channel
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request comes from an authenticated user
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the resource path UID
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if the authenticated user is the author of an existing document
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    // Check if the authenticated user has an admin marker document
+    function isAdmin() {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Validate required fields exist on the incoming document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate the incoming document contains only allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate optional channel field against allowed enum values
+    function isValidChannel(data) {
+      return !('channel' in data) ||
+        (data.channel is string &&
+          data.channel in ['general', 'doubts', 'hackathons', 'announcements']);
+    }
+
+    // Domain validator for chat messages (strict schema, types, size bounds, auth UID, server timestamp)
+    function isValidMessage(data) {
+      return hasOnlyAllowedFields(['uid', 'name', 'text', 'createdAt', 'channel']) &&
+        hasRequiredFields(['uid', 'name', 'text', 'createdAt']) &&
+        data.uid is string &&
+        data.uid == request.auth.uid &&
+        data.name is string &&
+        data.name.trim().size() > 0 &&
+        data.name.size() <= 80 &&
+        data.text is string &&
+        data.text.trim().size() > 0 &&
+        data.text.size() <= 500 &&
+        data.createdAt is timestamp &&
+        data.createdAt == request.time &&
+        isValidChannel(data);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Admins registry: users may only check their own admin doc;
+    // listing and all client writes are denied (managed via Admin SDK / Console).
+    match /admins/{uid} {
+      allow get: if isOwner(uid);
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // Common student chat room messages
+    match /messages/{messageId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidMessage(request.resource.data);
+      allow update: if false;
+      allow delete: if isDocOwner() || isAdmin();
+    }
+
+    // Default deny everything else (including any unlisted collections or subcollections)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
